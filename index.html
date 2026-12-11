@@ -206,9 +206,222 @@
     background: #C9A96E;
     color: #0a1626;
   }
+
+  /* ===== 左上角喇叭公告 ===== */
+  .horn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid #C9A96E;
+    background: linear-gradient(160deg, #1a2f49, #0c1a2b);
+    color: #F0D08A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 60;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    animation: hornPulse 2.4s ease-in-out infinite;
+  }
+  .horn svg { width: 24px; height: 24px; }
+  .horn::after {
+    content: "";
+    position: absolute;
+    top: 2px; right: 2px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #e74c3c;
+    box-shadow: 0 0 0 2px #0c1a2b;
+  }
+  .horn:hover { background: linear-gradient(160deg, #24405f, #102338); }
+  @keyframes hornPulse {
+    0%, 100% { box-shadow: 0 4px 16px rgba(0,0,0,.5), 0 0 0 0 rgba(201,169,110,.5); }
+    50%      { box-shadow: 0 4px 16px rgba(0,0,0,.5), 0 0 0 8px rgba(201,169,110,0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .horn { animation: none; }
+  }
+
+  /* ===== 公告弹窗 ===== */
+  .modal.notice {
+    max-width: 460px;
+    max-height: 82vh;
+    overflow-y: auto;
+    text-align: left;
+  }
+  .modal.notice h3 { text-align: center; }
+  .modal.notice .body {
+    font-size: 14px;
+    line-height: 1.95;
+    color: rgba(237, 230, 211, 0.88);
+    letter-spacing: 0.02em;
+  }
+  .modal.notice .body p { margin-bottom: 10px; }
+  .modal.notice .body .rule {
+    padding-left: 1.2em;
+    text-indent: -1.2em;
+  }
+  .modal.notice .body .rank {
+    padding-left: 2.2em;
+    color: rgba(237, 230, 211, 0.75);
+  }
+  .modal.notice .body .key {
+    color: #F0D08A;
+    font-weight: 700;
+  }
+  .modal.notice .foot-btn { text-align: center; margin-top: 8px; }
+  .modal.notice { position: relative; }
+
+  /* ===== 弹窗右上角火苗按钮 ===== */
+  .flame-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(201, 169, 110, 0.5);
+    background: rgba(12, 24, 40, 0.8);
+    color: rgba(240, 208, 138, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+    transition: all .25s ease;
+  }
+  .flame-btn svg { width: 19px; height: 19px; }
+  .flame-btn:hover {
+    color: #F0D08A;
+    border-color: #C9A96E;
+  }
+  .flame-btn.lit {
+    color: #fff;
+    border-color: #ff9a3d;
+    background: radial-gradient(circle at 50% 70%, #ff7a1a, #b8300a);
+    box-shadow: 0 0 14px rgba(255, 120, 30, 0.85), 0 0 30px rgba(255, 80, 0, 0.5);
+    animation: flameBtn .9s ease-in-out infinite alternate;
+  }
+  @keyframes flameBtn {
+    from { box-shadow: 0 0 10px rgba(255,120,30,.7), 0 0 24px rgba(255,80,0,.4); }
+    to   { box-shadow: 0 0 20px rgba(255,140,40,.95), 0 0 44px rgba(255,90,0,.6); }
+  }
+
+  /* ===== 全屏火焰画布 ===== */
+  #fire {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity .45s ease;
+  }
+  #fire.on { opacity: 1; }
+
+  /* 公告两套内容切换 */
+  .notice-body { display: none; }
+  .notice-body.active { display: block; }
+
+  /* ===== 公告弹窗：火焰暖色主题（仅点燃后生效） ===== */
+  [data-mask="notice"] {
+    transition: background .5s ease;
+  }
+  [data-mask="notice"].lit {
+    background: rgba(28, 9, 3, 0.76);
+  }
+  .modal.notice {
+    position: relative;
+    transition: border-color .5s ease, box-shadow .5s ease;
+  }
+  /* 暖色底作为独立图层，便于淡入 */
+  .modal.notice::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(115% 85% at 50% 112%, rgba(255, 125, 32, 0.34) 0%, rgba(180, 62, 10, 0.14) 42%, rgba(0, 0, 0, 0) 74%),
+      linear-gradient(165deg, #3f1709 0%, #2a1109 52%, #1a0a05 100%);
+    opacity: 0;
+    transition: opacity .5s ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .modal.notice > * { position: relative; z-index: 1; }
+  .modal.notice > .flame-btn { position: absolute; z-index: 5; }
+  .modal.notice h3,
+  .modal.notice .body,
+  .modal.notice .body .rank,
+  .modal.notice .body .key,
+  .modal.notice .close,
+  .modal.notice .flame-btn {
+    transition: color .5s ease, border-color .5s ease, background .5s ease, text-shadow .5s ease;
+  }
+
+  [data-mask="notice"].lit .modal.notice::before { opacity: 1; }
+  [data-mask="notice"].lit .modal.notice {
+    border-color: rgba(255, 152, 72, 0.55);
+    box-shadow:
+      0 24px 72px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(255, 176, 96, 0.10) inset,
+      0 0 46px rgba(255, 96, 18, 0.18) inset;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 140, 60, 0.55) transparent;
+  }
+  [data-mask="notice"].lit .modal.notice::-webkit-scrollbar { width: 6px; }
+  [data-mask="notice"].lit .modal.notice::-webkit-scrollbar-track { background: transparent; }
+  [data-mask="notice"].lit .modal.notice::-webkit-scrollbar-thumb {
+    background: rgba(255, 140, 60, 0.5);
+    border-radius: 3px;
+  }
+  [data-mask="notice"].lit .modal.notice h3 {
+    color: #FFC978;
+    text-shadow: 0 0 18px rgba(255, 132, 32, 0.55), 0 2px 6px rgba(0, 0, 0, 0.6);
+  }
+  [data-mask="notice"].lit .modal.notice .body {
+    color: rgba(255, 226, 199, 0.9);
+  }
+  [data-mask="notice"].lit .modal.notice .body .rank {
+    color: rgba(255, 205, 165, 0.8);
+  }
+  [data-mask="notice"].lit .modal.notice .body .key {
+    color: #FFB44E;
+    text-shadow: 0 0 14px rgba(255, 140, 40, 0.45);
+  }
+  [data-mask="notice"].lit .modal.notice .close {
+    border-color: #FF9540;
+    color: #FFB968;
+  }
+  [data-mask="notice"].lit .modal.notice .close:hover {
+    background: #FF8A2B;
+    color: #2a0d04;
+  }
+  [data-mask="notice"].lit .flame-btn {
+    border-color: rgba(255, 150, 72, 0.55);
+    background: rgba(46, 16, 6, 0.85);
+    color: rgba(255, 190, 120, 0.7);
+  }
+  [data-mask="notice"].lit .flame-btn:hover {
+    color: #FFC978;
+    border-color: #FFA559;
+  }
+
 </style>
 </head>
 <body>
+  <button class="horn" data-modal="notice" aria-label="查看公告">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10v4a1 1 0 0 0 1 1h2l4 4V5L6 9H4a1 1 0 0 0-1 1z"/>
+      <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+      <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+    </svg>
+  </button>
+
   <div class="wrap">
     <h1>灵犀一点</h1>
     <div class="sub">心有灵犀，胜友如云</div>
@@ -220,10 +433,9 @@
         <span class="badge new">NEW</span>
         <div class="label">灵犀问答</div>
       </a>
-      <a class="cell" href="https://34366054-8.fkhdview.com/34366054/MumhUFUezKFpxSpiGdpLVw/load-34366054-8.html?style=91&_source=1" target="_blank" rel="noopener">
-        <span class="badge new">NEW</span>
+      <div class="cell" data-modal="event-ended">
         <div class="label">帮派小活动</div>
-      </a>
+      </div>
       <a class="cell" href="https://wj.qq.com/s2/27807616/e65f/" target="_blank" rel="noopener">
         <span class="badge hot">HOT</span>
         <div class="label">预约服务</div>
@@ -249,6 +461,69 @@
 
     <footer>灵犀一点</footer>
     <button class="sponsor-btn" data-modal="sponsor">赞助灵犀</button>
+  </div>
+
+  <!-- 弹窗：帮派小活动 -->
+  <div class="mask" data-mask="event-ended">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>帮派小活动</h3>
+      <p>本期已结束，敬请期待下一期。</p>
+      <button class="close" data-close>知道了</button>
+    </div>
+  </div>
+
+  <!-- 弹窗：公告 -->
+  <div class="mask" data-mask="notice">
+    <div class="modal notice" role="dialog" aria-modal="true">
+      <button class="flame-btn" id="flameBtn" aria-label="点燃火焰" title="点燃火焰">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2s4.2 3.6 4.2 7.2c0 1.5-.6 2.6-1.5 3.4.2-1.9-.6-3.6-1.8-4.7.2 2.2-1 3.3-2.1 4.5-1 1-1.9 2.1-1.9 3.7 0 .5.1 1 .3 1.4a4.6 4.6 0 0 1-3-4.3c0-2 .9-3.5 1.9-4.9C9.2 7 10.4 5.4 12 2z"/>
+          <path d="M12 21.5c-2.9 0-5.2-2-5.2-4.8 0-1.9 1-3.1 2.1-4.3.6-.7 1.3-1.4 1.6-2.3 1.6 1.2 2.6 3 2.4 4.9.7-.5 1.2-1.3 1.4-2.2 1.2 1.2 2.9 3.1 2.9 5 0 2.4-2.2 3.7-5.2 3.7z" opacity=".55"/>
+        </svg>
+      </button>
+      <h3>帮派公告</h3>
+
+      <!-- 基础版 -->
+      <div class="body notice-body active" id="noticeBase">
+        <p>季末凤鸣城后，将送出若干份鸡蛋、不锈钢盆。同时活跃家人自动参与奶茶抽奖活动！</p>
+        <p>为了确保活跃家人能得到奖励，现对抽奖资格做出限制：</p>
+        <p class="rule">1、争锋赛 1 分/次，最高 4 分；</p>
+        <p class="rule">2、谈兵积分结算截止凤鸣城开启：</p>
+        <p class="rank">积分排名前 10%　得 3 分</p>
+        <p class="rank">积分排名 11%-30%　得 2.5 分</p>
+        <p class="rank">积分排名 31%-60%　得 2 分</p>
+        <p class="rank">积分排名 61%-90%　得 1.5 分</p>
+        <p class="rank">积分排名后 10%　得 1 分</p>
+        <p class="rule">3、风云赛 1 分/次，最高 3 分</p>
+        <p><span class="key">达到 6.5 分即可参与抽奖；</span></p>
+        <p>仅计算主副团团内人员；</p>
+        <p>每场人员锁定时间为 8.27；</p>
+        <p>挂机等行为该场不得分，请假除外；</p>
+        <p>多号取单号最高值。</p>
+      </div>
+
+      <!-- 火苗版 -->
+      <div class="body notice-body" id="noticeHot">
+        <p>争锋赛与凤鸣城后，家庭大群将送出若干份鸡蛋、不锈钢盆。同时活跃人员自动参与奶茶抽奖活动！老区与燎原抽奖独立，最高可中 2 次。</p>
+        <p>为了确保活跃人员才能得到奖励，现对抽奖资格做出限制。</p>
+        <p class="rule">1、争锋赛 1 分/次，最高 4 分；</p>
+        <p class="rule">2、谈兵积分结算截止凤鸣城开启：</p>
+        <p class="rank">积分排名前 10%　得 3 分</p>
+        <p class="rank">积分排名 11%-30%　得 2.5 分</p>
+        <p class="rank">积分排名 31%-60%　得 2 分</p>
+        <p class="rank">积分排名 61%-90%　得 1.5 分</p>
+        <p class="rank">积分排名后 10%　得 1 分</p>
+        <p class="rule">3、风云赛 1 分/次，最高 3 分</p>
+        <p><span class="key">达到 6.5 分即可参与抽奖；</span></p>
+        <p>仅计算主副团团内人员；</p>
+        <p>每场人员锁定时间为 7.47；</p>
+        <p>挂机等行为该场不得分，请假除外；</p>
+        <p>多号人员取单号最高值；</p>
+        <p>如有疑问咨询领袖。</p>
+      </div>
+
+      <div class="foot-btn"><button class="close" data-close>我知道了</button></div>
+    </div>
   </div>
 
   <!-- 弹窗：维护中 -->
@@ -289,7 +564,10 @@
     </div>
   </div>
 
+<canvas id="fire" aria-hidden="true"></canvas>
+
 <script>
+  /* ===== 弹窗开关 ===== */
   document.querySelectorAll('[data-modal]').forEach(cell => {
     cell.addEventListener('click', () => {
       const key = cell.getAttribute('data-modal');
@@ -301,11 +579,182 @@
     mask.addEventListener('click', (e) => {
       if (e.target === mask || e.target.closest('[data-close]')) {
         mask.classList.remove('show');
+        if (mask.getAttribute('data-mask') === 'notice') resetNotice();
       }
     });
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') document.querySelectorAll('.mask.show').forEach(m => m.classList.remove('show'));
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.mask.show').forEach(m => {
+        m.classList.remove('show');
+        if (m.getAttribute('data-mask') === 'notice') resetNotice();
+      });
+    }
+  });
+
+  /* ===== 火焰特效 ===== */
+  const canvas = document.getElementById('fire');
+  const ctx = canvas.getContext('2d');
+  const flameBtn = document.getElementById('flameBtn');
+  const noticeBase = document.getElementById('noticeBase');
+  const noticeHot = document.getElementById('noticeHot');
+  const noticeMask = document.querySelector('[data-mask="notice"]');
+
+  let fireOn = false;
+  let rafId = null;
+  let W = 0, H = 0, DPR = 1;
+  let particles = [];
+  let emitters = [];
+  let lastTime = 0;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MAX_P = reduceMotion ? 150 : (window.innerWidth < 640 ? 220 : 450);
+
+  /* 预渲染三色火粒贴图，避免每帧创建渐变 */
+  function makeSprite(rgb) {
+    const s = document.createElement('canvas');
+    s.width = s.height = 128;
+    const c = s.getContext('2d');
+    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(' + rgb + ',1)');
+    g.addColorStop(0.28, 'rgba(' + rgb + ',0.62)');
+    g.addColorStop(0.62, 'rgba(' + rgb + ',0.18)');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 128, 128);
+    return s;
+  }
+  const SP_Y = makeSprite('255,246,196');
+  const SP_O = makeSprite('255,146,44');
+  const SP_R = makeSprite('214,52,14');
+
+  function sizeCanvas() {
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildEmitters();
+  }
+
+  function buildEmitters() {
+    const count = W < 640 ? 10 : 18;
+    emitters = [];
+    for (let i = 0; i < count; i++) {
+      emitters.push({
+        x: (W / (count - 1)) * i + (Math.random() - 0.5) * 40,
+        y: H + Math.random() * 24,
+        rate: reduceMotion ? 0.08 : 0.14 + Math.random() * 0.1
+      });
+    }
+  }
+
+  function spawn(e) {
+    if (particles.length >= MAX_P) return;
+    particles.push({
+      x: e.x + (Math.random() - 0.5) * 46,
+      y: e.y,
+      vx: (Math.random() - 0.5) * 0.55,
+      vy: -(3.0 + Math.random() * 3.6),
+      r: 20 + Math.random() * 26,
+      life: 1700 + Math.random() * 1700,
+      age: 0,
+      sway: Math.random() * Math.PI * 2,
+      swaySpeed: 0.01 + Math.random() * 0.02
+    });
+  }
+
+  function step(now) {
+    if (!fireOn) return;
+    const dt = Math.min(now - lastTime, 48) || 16;
+    lastTime = now;
+    const k = dt / 16.67;
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.globalCompositeOperation = 'lighter';
+
+    /* 全屏暖光：底部最亮，向上渐隐，铺满整屏 */
+    const glow = ctx.createLinearGradient(0, H, 0, 0);
+    glow.addColorStop(0, 'rgba(255,110,25,0.30)');
+    glow.addColorStop(0.30, 'rgba(255,85,15,0.15)');
+    glow.addColorStop(0.62, 'rgba(200,45,0,0.07)');
+    glow.addColorStop(1, 'rgba(130,22,0,0.02)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    emitters.forEach(e => {
+      if (Math.random() < e.rate * k) spawn(e);
+    });
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.age += dt;
+      if (p.age >= p.life) { particles.splice(i, 1); continue; }
+
+      const t = p.age / p.life;
+      p.sway += p.swaySpeed * k;
+      p.x += (p.vx + Math.sin(p.sway) * 0.55) * k;
+      p.y += p.vy * (1 - t * 0.5) * k;
+      p.r *= (1 + 0.004 * k);
+
+      if (p.y + p.r < -20) { particles.splice(i, 1); continue; }
+
+      const alpha = t < 0.12 ? t / 0.12 : Math.pow(1 - t, 1.25);
+      const sp = t < 0.3 ? SP_Y : (t < 0.68 ? SP_O : SP_R);
+
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.42));
+      ctx.drawImage(sp, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+    }
+    ctx.globalAlpha = 1;
+
+    rafId = requestAnimationFrame(step);
+  }
+
+  function startFire() {
+    if (fireOn) return;
+    fireOn = true;
+    particles = [];
+    sizeCanvas();
+    canvas.classList.add('on');
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(step);
+  }
+
+  function stopFire() {
+    if (!fireOn) return;
+    fireOn = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    particles = [];
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, W, H);
+    canvas.classList.remove('on');
+  }
+
+  function setHot(on) {
+    noticeMask.classList.toggle('lit', on);
+    noticeBase.classList.toggle('active', !on);
+    noticeHot.classList.toggle('active', on);
+    flameBtn.classList.toggle('lit', on);
+    flameBtn.setAttribute('aria-label', on ? '熄灭火苗' : '点燃火苗');
+    if (on) startFire(); else stopFire();
+  }
+
+  function resetNotice() {
+    setHot(false);
+  }
+
+  flameBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setHot(!fireOn);
+  });
+
+  window.addEventListener('resize', () => {
+    if (fireOn) sizeCanvas();
   });
 </script>
 </body>
