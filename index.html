@@ -243,6 +243,23 @@
     text-decoration: none;
   }
   .horn.prizes::after { display: none; }
+  .horn-tip {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: rgba(240, 208, 138, 0.78);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    pointer-events: none;
+    transition: color .25s ease;
+  }
+  .horn:hover .horn-tip { color: #FFD98F; }
+  @media (max-width: 420px) {
+    .horn-tip { font-size: 11px; letter-spacing: 0.04em; }
+  }
   @keyframes hornPulse {
     0%, 100% { box-shadow: 0 4px 16px rgba(0,0,0,.5), 0 0 0 0 rgba(201,169,110,.5); }
     50%      { box-shadow: 0 4px 16px rgba(0,0,0,.5), 0 0 0 8px rgba(201,169,110,0); }
@@ -484,6 +501,7 @@
       <circle cx="13.1" cy="16.2" r="1.05"/>
       <circle cx="10.4" cy="17.4" r="1.05"/>
     </svg>
+    <span class="horn-tip">快来抽奶茶吧</span>
   </button>
 
   <a class="horn prizes" href="https://docs.qq.com/sheet/DRU9wa2VPaUNSQXR4" target="_blank" rel="noopener" aria-label="抽奖老虎机">
@@ -496,6 +514,7 @@
       <path d="M20.4 15.9h-2.4"/>
       <circle cx="20.4" cy="8" r="1.35"/>
     </svg>
+    <span class="horn-tip">个人得分详情</span>
   </a>
 
   <div class="wrap">
