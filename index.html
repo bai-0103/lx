@@ -237,6 +237,12 @@
     box-shadow: 0 0 0 2px #0c1a2b;
   }
   .horn:hover { background: linear-gradient(160deg, #24405f, #102338); }
+  .horn.prizes {
+    top: 76px;
+    animation-delay: 1.2s;
+    text-decoration: none;
+  }
+  .horn.prizes::after { display: none; }
   @keyframes hornPulse {
     0%, 100% { box-shadow: 0 4px 16px rgba(0,0,0,.5), 0 0 0 0 rgba(201,169,110,.5); }
     50%      { box-shadow: 0 4px 16px rgba(0,0,0,.5), 0 0 0 8px rgba(201,169,110,0); }
@@ -248,9 +254,21 @@
   /* ===== 公告弹窗 ===== */
   .modal.notice {
     max-width: 460px;
-    max-height: 82vh;
-    overflow-y: auto;
+    max-height: 84vh;
+    overflow: hidden;
     text-align: left;
+    display: flex;
+    flex-direction: column;
+  }
+  .notice-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+    padding-bottom: 4px;
+    margin-right: -4px;
+    scrollbar-width: thin;
   }
   .modal.notice h3 { text-align: center; }
   .modal.notice .body {
@@ -294,6 +312,19 @@
     transition: all .25s ease;
   }
   .flame-btn svg { width: 19px; height: 19px; }
+  .flame-btn::after {
+    content: "燎原规则";
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    color: rgba(240, 208, 138, 0.62);
+    pointer-events: none;
+    transition: color .5s ease;
+  }
   .flame-btn:hover {
     color: #F0D08A;
     border-color: #C9A96E;
@@ -323,9 +354,30 @@
   }
   #fire.on { opacity: 1; }
 
-  /* 公告两套内容切换 */
+  /* 公告两套内容切换：翻页特效 */
   .notice-body { display: none; }
-  .notice-body.active { display: block; }
+  .notice-body.active {
+    display: block;
+    transform-origin: 100% 100%;
+    backface-visibility: hidden;
+    animation: pageTurn .62s cubic-bezier(.18,.72,.24,1) both;
+  }
+  @keyframes pageTurn {
+    0% {
+      opacity: 0;
+      transform: perspective(1500px) rotateX(34deg) rotateY(-9deg) translate3d(10px, 14px, 0) scale(.97);
+      filter: blur(2px);
+    }
+    30% { opacity: 1; }
+    100% {
+      opacity: 1;
+      transform: perspective(1500px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale(1);
+      filter: blur(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .notice-body.active { animation: none; }
+  }
 
   /* ===== 公告弹窗：火焰暖色主题（仅点燃后生效） ===== */
   [data-mask="notice"] {
@@ -336,6 +388,7 @@
   }
   .modal.notice {
     position: relative;
+    perspective: 1400px;
     transition: border-color .5s ease, box-shadow .5s ease;
   }
   /* 暖色底作为独立图层，便于淡入 */
@@ -365,20 +418,24 @@
 
   [data-mask="notice"].lit .modal.notice::before { opacity: 1; }
   [data-mask="notice"].lit .modal.notice {
+    background: #2a1109;
     border-color: rgba(255, 152, 72, 0.55);
     box-shadow:
       0 24px 72px rgba(0, 0, 0, 0.72),
       0 0 0 1px rgba(255, 176, 96, 0.10) inset,
       0 0 46px rgba(255, 96, 18, 0.18) inset;
-    scrollbar-width: thin;
     scrollbar-color: rgba(255, 140, 60, 0.55) transparent;
   }
-  [data-mask="notice"].lit .modal.notice::-webkit-scrollbar { width: 6px; }
-  [data-mask="notice"].lit .modal.notice::-webkit-scrollbar-track { background: transparent; }
-  [data-mask="notice"].lit .modal.notice::-webkit-scrollbar-thumb {
+  [data-mask="notice"].lit .notice-scroll { scrollbar-color: rgba(255, 140, 60, 0.55) transparent; }
+  [data-mask="notice"].lit .notice-scroll::-webkit-scrollbar { width: 6px; }
+  [data-mask="notice"].lit .notice-scroll::-webkit-scrollbar-track { background: transparent; }
+  [data-mask="notice"].lit .notice-scroll::-webkit-scrollbar-thumb {
     background: rgba(255, 140, 60, 0.5);
     border-radius: 3px;
   }
+  .notice-scroll::-webkit-scrollbar { width: 6px; }
+  .notice-scroll::-webkit-scrollbar-track { background: transparent; }
+  .notice-scroll::-webkit-scrollbar-thumb { background: rgba(201, 169, 110, 0.35); border-radius: 3px; }
   [data-mask="notice"].lit .modal.notice h3 {
     color: #FFC978;
     text-shadow: 0 0 18px rgba(255, 132, 32, 0.55), 0 2px 6px rgba(0, 0, 0, 0.6);
@@ -410,17 +467,36 @@
     color: #FFC978;
     border-color: #FFA559;
   }
+  [data-mask="notice"].lit .flame-btn::after {
+    color: #FFB968;
+    text-shadow: 0 0 10px rgba(255, 140, 40, 0.55);
+  }
 
 </style>
 </head>
 <body>
   <button class="horn" data-modal="notice" aria-label="查看公告">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 10v4a1 1 0 0 0 1 1h2l4 4V5L6 9H4a1 1 0 0 0-1 1z"/>
-      <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
-      <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.2 8h11.6l-1.25 11.1a2 2 0 0 1-2 1.8H9.45a2 2 0 0 1-2-1.8L6.2 8z"/>
+      <path d="M5.5 8h13"/>
+      <path d="M12.5 8 14.9 1.9"/>
+      <circle cx="9.9" cy="14.2" r="1.05"/>
+      <circle cx="13.1" cy="16.2" r="1.05"/>
+      <circle cx="10.4" cy="17.4" r="1.05"/>
     </svg>
   </button>
+
+  <a class="horn prizes" href="https://docs.qq.com/sheet/DRU9wa2VPaUNSQXR4" target="_blank" rel="noopener" aria-label="抽奖老虎机">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.6" y="6.5" width="14.5" height="13.4" rx="2"/>
+      <rect x="5" y="9" width="9.7" height="4.7" rx="1"/>
+      <path d="M8.2 9v4.7M11.5 9v4.7"/>
+      <path d="M8.1 16.7h5.5"/>
+      <path d="M20.4 9.4v6.5"/>
+      <path d="M20.4 15.9h-2.4"/>
+      <circle cx="20.4" cy="8" r="1.35"/>
+    </svg>
+  </a>
 
   <div class="wrap">
     <h1>灵犀一点</h1>
@@ -483,10 +559,11 @@
       </button>
       <h3>帮派公告</h3>
 
+      <div class="notice-scroll">
       <!-- 基础版 -->
       <div class="body notice-body active" id="noticeBase">
-        <p>季末凤鸣城后，将送出若干份鸡蛋、不锈钢盆。同时活跃家人自动参与奶茶抽奖活动！</p>
-        <p>为了确保活跃家人能得到奖励，现对抽奖资格做出限制：</p>
+        <p>凤鸣城结束当周周四，将送出若干份鸡蛋、不锈钢盆。争锋赛结束后，活跃家人自动参与奶茶抽奖活动！</p>
+        <p>为了确保活跃家人能得到奖励，现对抽奖资格做出限制。</p>
         <p class="rule">1、争锋赛 1 分/次，最高 4 分；</p>
         <p class="rule">2、谈兵积分结算截止凤鸣城开启：</p>
         <p class="rank">积分排名前 10%　得 3 分</p>
@@ -494,32 +571,36 @@
         <p class="rank">积分排名 31%-60%　得 2 分</p>
         <p class="rank">积分排名 61%-90%　得 1.5 分</p>
         <p class="rank">积分排名后 10%　得 1 分</p>
-        <p class="rule">3、风云赛 1 分/次，最高 3 分</p>
+        <p class="rule">3、风云赛 1 分/次，最高 3 分（自 12.13 开始统计）</p>
         <p><span class="key">达到 6.5 分即可参与抽奖；</span></p>
         <p>仅计算主副团团内人员；</p>
         <p>每场人员锁定时间为 8.27；</p>
         <p>挂机等行为该场不得分，请假除外；</p>
-        <p>多号取单号最高值。</p>
+        <p>多号人员取单号最高值。</p>
       </div>
 
       <!-- 火苗版 -->
       <div class="body notice-body" id="noticeHot">
-        <p>争锋赛与凤鸣城后，家庭大群将送出若干份鸡蛋、不锈钢盆。同时活跃人员自动参与奶茶抽奖活动！老区与燎原抽奖独立，最高可中 2 次。</p>
+        <p>凤鸣城结束当周周四，灵犀大家庭群将送出若干份鸡蛋、不锈钢盆。争锋赛结束后活跃人员自动参与奶茶抽奖活动！</p>
         <p>为了确保活跃人员才能得到奖励，现对抽奖资格做出限制。</p>
         <p class="rule">1、争锋赛 1 分/次，最高 4 分；</p>
         <p class="rule">2、谈兵积分结算截止凤鸣城开启：</p>
-        <p class="rank">积分排名前 10%　得 3 分</p>
-        <p class="rank">积分排名 11%-30%　得 2.5 分</p>
-        <p class="rank">积分排名 31%-60%　得 2 分</p>
-        <p class="rank">积分排名 61%-90%　得 1.5 分</p>
-        <p class="rank">积分排名后 10%　得 1 分</p>
-        <p class="rule">3、风云赛 1 分/次，最高 3 分</p>
+        <p class="rank">积分排名前 10%　得 2 分</p>
+        <p class="rank">积分排名 11%-30%　得 1.6 分</p>
+        <p class="rank">积分排名 31%-60%　得 1.2 分</p>
+        <p class="rank">积分排名 61%-90%　得 0.8 分</p>
+        <p class="rank">积分排名后 10%　得 0.4 分</p>
+        <p class="rule">3、风云赛、江山、枭野得分为（参与场次 ÷ 能打的最大场次）× 1，总分最高 3 分（自 12.14 开始统计）</p>
+        <p class="rule">4、凤鸣城 1 分/次，最高 1 分</p>
         <p><span class="key">达到 6.5 分即可参与抽奖；</span></p>
         <p>仅计算主副团团内人员；</p>
-        <p>每场人员锁定时间为 7.47；</p>
+        <p>每场风云赛、争锋赛团内人员锁定时间为 7.47；</p>
+        <p>江山团内人员锁定时间为 7.30；</p>
+        <p>枭野团内人员锁定时间为 7.55；</p>
         <p>挂机等行为该场不得分，请假除外；</p>
         <p>多号人员取单号最高值；</p>
         <p>如有疑问咨询领袖。</p>
+      </div>
       </div>
 
       <div class="foot-btn"><button class="close" data-close>我知道了</button></div>
